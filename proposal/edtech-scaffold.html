@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ed-tech agent setup</title>
+<meta name="claude:search" content="A proposal sketch for a flat ed-tech agent setup: the owner, one lead agent acting as CEO that plans and builds most things itself using short playbook files, a research department, a quality department built around a browser tester, an optional contractor model for frontend and an optional experiment team. Click any part to see its job and the evidence for it, or step through an example run building a fractions practice app with two human checkpoints.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ece8);--mute:light-dark(#5e5955,#a99f99);--line:light-dark(#e6e1dd,#2f2723);--acc:#ff4a1c;--cl:#d97757;--oa:light-dark(#161616,#ece6e1);--oat:light-dark(#fff,#120d0b);--ge:#3d74e6;--fi:light-dark(#f2efec,#261f1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,30px);margin-bottom:12px}
+header{padding:20px max(3vw,16px) 14px;max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end}
+header p{margin:0;color:var(--mute);max-width:72ch}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding:0 max(3vw,16px) 24px;max-width:1400px;margin:auto}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.scroll{overflow-x:auto}
+#dg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1.5px solid var(--line)}
+.b{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
+.b:disabled{opacity:.35;cursor:default}
+#play{background:var(--acc);border-color:var(--acc);color:#fff;min-width:100px}
+.ticks{display:flex;gap:3px;flex:1 1 220px}
+.tk{flex:1;height:44px;padding:0;border:0;background:none;position:relative;cursor:pointer}
+.tk::after{content:"";position:absolute;left:0;right:0;top:16px;height:12px;border-radius:3px;background:var(--line)}
+.tk.on::after{background:var(--ink)}.tk.now::after{background:var(--acc)}
+button:focus-visible,.nd:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+aside{display:flex;flex-direction:column;gap:16px}
+.now{background:var(--ink);color:var(--bg);border-radius:16px;padding:18px 20px}
+#cnt{font:700 15px "Instrument Sans",sans-serif;color:var(--acc)}
+#note{font-size:17px;margin:6px 0 0}
+#msg{margin:10px 0 0;font-size:15px;opacity:.85}#msg:empty{display:none}
+.card{border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+#dn{font:800 26px/1.1 "Sofia Sans Condensed",sans-serif;margin:0 0 2px}
+#dm{color:var(--mute);margin:0 0 10px}
+dl{margin:0;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 12px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.band{max-width:1400px;margin:auto;padding:28px max(3vw,16px) 48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;border-top:1.5px solid var(--line)}
+@media(max-width:1000px){.band{grid-template-columns:minmax(0,1fr)}}
+.band p{margin:0 0 12px;max-width:62ch}
+.big{font:800 44px/1 "Sofia Sans Condensed",sans-serif;color:var(--acc);display:block;margin-bottom:4px}
+ul.k{list-style:none;margin:0;padding:0}
+ul.k li{padding:7px 0 7px 22px;position:relative;max-width:62ch}
+ul.k li::before{content:"";position:absolute;left:0;top:15px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.src{color:var(--mute);font-size:14px}
+/* diagram */
+.grp rect{fill:none;stroke:currentColor;stroke-width:1.5;stroke-dasharray:2 6;stroke-linecap:round;opacity:.6}
+.grp text{fill:var(--ink);font:700 15px "Instrument Sans",sans-serif}
+.grp text.s{font-weight:500;fill:var(--mute);font-size:13.5px}
+.e{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.22}
+.e.p{opacity:.55}
+.e.a{stroke:var(--acc);stroke-width:3;opacity:1}
+#ar path{fill:currentColor}#aa path{fill:var(--acc)}
+.nd{cursor:pointer}
+.nd text{text-anchor:middle;pointer-events:none}
+.t1{font:700 19px "Sofia Sans Condensed","Arial Narrow",sans-serif}
+.t2{font:500 13.5px "Instrument Sans",sans-serif;opacity:.85}
+.bg .t1{font-size:28px}
+.sh{stroke-width:0}
+.k-claude .sh{fill:var(--cl)}.k-claude text{fill:#1f0f08}
+.k-openai .sh{fill:var(--oa)}.k-openai text{fill:var(--oat)}
+.k-gemini .sh{fill:var(--ge)}.k-gemini text{fill:#fff}
+.k-check .sh{fill:var(--bg);stroke:currentColor;stroke-width:2}
+.k-file .sh{fill:var(--fi);stroke:currentColor;stroke-width:1.2}
+.k-you .sh{fill:var(--bg);stroke:currentColor;stroke-width:3}
+.k-check text,.k-file text,.k-you text{fill:var(--ink)}
+.opt .sh{stroke:currentColor;stroke-width:2.5;stroke-dasharray:7 5}
+.fold{fill:none;stroke:currentColor;stroke-width:1.2}
+.on .sh{stroke:var(--acc);stroke-width:4;stroke-dasharray:none}
+.sel .sh{stroke:var(--ink);stroke-width:3;stroke-dasharray:6 4}
+.on.sel .sh{stroke:var(--acc);stroke-dasharray:none}
+.dim{opacity:.4}
+.lb rect{fill:var(--acc)}
+.lb text{fill:#fff;font:600 14px "Instrument Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
+.pt{fill:var(--acc);stroke:var(--bg);stroke-width:2.5}
+</style>
+</head>
+<body>
+<header>
+<h1>Ed-tech agent setup</h1>
+<p>A flat company. You own it, and Opus is the CEO: it plans and builds most things itself, loading a short playbook for each specialty. Separate agents exist only where the evidence backs them: research, quality checking built around a browser tester, a contractor for work another model measurably does better, and an optional experiment team. You approve the brief and the content. Click any part to see why it's there.</p>
+</header>
+<main>
+<section class="stage" aria-label="Setup diagram">
+<div class="scroll"><svg id="dg" viewBox="0 0 1000 650" role="img" aria-label="Owner, the Opus CEO in the centre with plan files beside it, a research department on the left, a quality department on the right, a contractor and an experiment team at the top, and playbooks along the bottom"></svg></div>
+<div class="ctl">
+<button class="b" id="rst">Restart</button>
+<button class="b" id="bk">Back</button>
+<button class="b" id="play">Play</button>
+<button class="b" id="nx">Next</button>
+<div class="ticks" id="ticks"></div>
+</div>
+</section>
+<aside>
+<div class="now" aria-live="polite"><div id="cnt"></div><p id="note"></p><p id="msg"></p></div>
+<div class="card">
+<p id="dn"></p><p id="dm"></p>
+<dl id="dd"></dl>
+<p class="hint">Click another part of the diagram to see its details.</p>
+</div>
+</aside>
+</main>
+<section class="band">
+<div>
+<h2>Why not departments</h2>
+<span class="big">91.5% vs 91.2%</span>
+<p>Vals AI had Opus 5.5 in Claude Code build 50 full-stack apps alone and as a team with subagents. At medium effort the team scored no better (91.5% alone, 91.2% as a team), and at max effort the gain wasn't significant. Teams cost 2–5× more and took about twice as long.</p>
+<p>Splitting by layer creates bugs where the parts meet: in constructed tests, a changed interface broke the other agent's code 97% of the time.</p>
+<p class="src">Sources: Vals AI "Do Agent Teams Pay Off?" (Oct 2026, one run per setup); "Passes Alone, Fails Together" (preprint). Details in reports/Agent teams for building apps.md.</p>
+</div>
+<div>
+<h2>Where effort pays instead</h2>
+<ul class="k">
+<li><b>A browser tester:</b> a separate strong-model tester that clicks through the app lifted Sonnet 4.6 from 68% to 92%. A weak tester made results worse.</li>
+<li><b>A plan and a contract first:</b> acceptance tests for every feature, and one file that fixes the interfaces between parts.</li>
+<li><b>Human checkpoints:</b> in one course-building study, teacher approval at each step raised expert ratings from 3.01 to 3.74 out of 5.</li>
+<li><b>Correctness checks:</b> the best models pass only about 40% of functional tests on science simulations, even when the interface looks fine.</li>
+<li><b>Research from several vendors</b> and a <b>reviewer from a different vendor</b> than the author.</li>
+</ul>
+</div>
+<div>
+<h2>Settling Astra vs Opus</h2>
+<span class="big">3–5 screens</span>
+<p>Astra leads both the WebDev leaderboard (1942 vs 1819) and Vibe Code Bench (85.2% vs 78.5%), but those results are days to weeks old. Build 3–5 real screens with each, judged by you or Gemini, not Opus. If Astra wins, it gets the frontend.</p>
+<p>Also compare cost and time per finished task that passes its tests, over at least three runs, because results swing by up to 7–10 points between runs.</p>
+</div>
+</section>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const G=[
+{x:40,y:100,w:195,h:380,t:"Research dept",s:"separate agents"},
+{x:760,y:88,w:200,h:395,t:"Quality dept",s:"strong models + scripts"},
+{x:40,y:505,w:920,h:135,t:"Playbooks the CEO loads",s:"short, in your words, at most 3 at once, each with its own check"}
+];
+const N=[
+{id:"you",label:"You",sub:"owner · 2 checkpoints",kind:"you",x:500,y:50,model:"The owner",job:"Two checkpoints: you write the educator brief (learners, curriculum, what success looks like) before planning, and you approve content drafts before anything is built on them. Then you review the finished work and pilot it with real students.",why:"In a five-course study, teacher approval at each step raised expert ratings from 3.01 to 3.74 out of 5 for 30–45 minutes of their time. Adding agents only got from 2.33 to 3.01."},
+{id:"ceo",label:"Opus 5.5 · CEO",sub:"plans, builds · medium effort",kind:"claude",x:500,y:300,w:250,h:96,bg:1,model:"Claude Opus 5.5, your main Claude Code session",job:"Writes the spec and plan, then builds the backend, content and (unless Astra wins the test) the frontend itself, one feature per fresh session, loading the playbooks it needs. Sends work out only to research, quality, the contractor or the experiment team.",why:"On 50 full-stack apps, Opus with subagents scored no better than Opus alone and cost 2–5× more. Max effort didn't help the solo agent either, so medium is the default."},
+{id:"plan",label:"Plan files",sub:"features · contract",kind:"file",x:312,y:210,w:150,h:58,model:"Written by the CEO; CONTRACT.md is changed only by Opus",job:"features.json lists every feature with acceptance tests, and a passes flag only scripts set. CONTRACT.md fixes the interfaces between parts: API routes, data shapes, event names.",why:"Opus wrote a contract first in 82 of 100 team runs in the Vals test. When one agent changed an interface without telling the other, their code broke 97% of the time; describing the change cut that by 98%."},
+{id:"astra",label:"Contractor: Astra",sub:"frontend, if it wins your test",kind:"openai",x:760,y:42,opt:1,model:"GPT-6.3 Astra via codex exec (Sol fallback)",job:"If Astra wins your 3–5-screen test, it builds the frontend after the backend exists, against CONTRACT.md, in its own worktree, owning only UI files. It must pass the same browser tests.",why:"Astra leads the WebDev leaderboard (1942 vs 1819) and Vibe Code Bench (85.2% vs 78.5%) at about half Opus's cost per app, but those results are days to weeks old, and no study has tested splitting layers across vendors. Its Plus allowance is 18–150 messages per 5 hours."},
+{id:"exp",label:"Experiment team",sub:"2–4 peers · scored searches",kind:"claude",x:300,y:42,opt:1,model:"2–4 Claude Code peers, no boss (AutoScientists pattern)",job:"Only for jobs with an automatic score and many variants to try, such as tuning tutor hints against the simulated-student suite or generating question banks to a difficulty target. Peers share a log of every experiment and a dead-ends list, and critique proposals before running them. Never used to build features.",why:"In AutoScientists (NeurIPS 2026), a team like this kept finding improvements after a single agent got stuck, at about 4.4× the AI cost. Teams of 2–4 matched 9 on final quality, and 14 did worse on every task."},
+{id:"gdr",label:"Gemini Deep Research",sub:"independent run",kind:"gemini",x:140,y:185,model:"Gemini Deep Research (Google AI Pro)",job:"Researches the brief on its own and returns notes with a source for every claim.",why:"Different vendors find different sources. Its run never sees the others' until the CEO combines them."},
+{id:"cdr",label:"ChatGPT deep research",sub:"independent run",kind:"openai",x:140,y:305,model:"ChatGPT deep research (Plus)",job:"Researches the same brief separately and returns its own notes.",why:"A second independent vendor adds coverage. Best-of-N research runs gained 15–25% in one benchmark."},
+{id:"crs",label:"Claude researchers",sub:"2–3 subagents, distinct angles",kind:"claude",x:140,y:425,model:"Claude subagents (Sonnet or Opus)",job:"Each takes one angle, such as curriculum codes, misconceptions or competitor apps, and writes a notes file.",why:"Keeps searching out of the CEO's context. Parallel copies of one model mostly buy speed, not accuracy."},
+{id:"qa",label:"Browser QA tester",sub:"strong model · Playwright",kind:"claude",x:860,y:175,model:"Sonnet or Opus subagent (or Astra), never a cheap model",job:"Clicks through the running app against every acceptance test after each feature, and re-runs the whole suite as the app grows. A hook blocks 'done' until it passes.",why:"A separate browser tester lifted Sonnet 4.6 from 67.8% to 91.5% on whole apps; a weak tester made results worse. Agents that tested in a browser scored higher (r=0.72), and missing features were the most common failure."},
+{id:"rev",label:"Cross-vendor reviewer",sub:"never the author's vendor",kind:"openai",x:860,y:265,model:"Astra reviews Opus's work; Claude reviews Astra's",job:"Reviews each diff against SPEC.md and CONTRACT.md only, without the author's reasoning. Every finding must come with a failing test.",why:"Models miss their own errors and rate their own work kindly. Only findings that reproduce get fixed."},
+{id:"tst",label:"Tests + suites",sub:"unit · correctness · permissions",kind:"check",x:860,y:355,model:"Scripts and Claude Code hooks",job:"Unit tests, plus two ed-tech suites: correctness (the maths and science in every simulation and answer key, recomputed by code) and permissions (students can't see teacher or other students' data). Test files are protected from edits.",why:"The best models pass only about 40% of functional tests on science simulations while the interface looks fine. Authorization was 20% of failures on whole-app builds."},
+{id:"sim",label:"Simulated students",sub:"cheap models, scripted",kind:"check",x:860,y:445,model:"Haiku, Luna, Flash via a test script",job:"Answer questions and talk to tutors as students with different misconceptions and behaviours.",why:"Good at flagging questions pitched at the wrong difficulty and tutors that give answers away. Can't prove students learn."},
+{id:"pfe",label:"Frontend",sub:"+ screenshot check",kind:"file",x:140,y:585,w:160,h:58,model:"Skill file: .claude/skills/frontend",job:"Conventions and accessible component patterns for learning interfaces, plus a screenshot-and-checklist check to run on each screen.",why:"A visual judge agreed with experts at 0.88 with a checklist and reference, 0.38 without the checklist, and 0.14 from code alone. Short, human-written skills help; long or AI-written ones hurt."},
+{id:"pbe",label:"Backend",sub:"+ request probe",kind:"file",x:320,y:585,w:160,h:58,model:"Skill file: .claude/skills/backend",job:"Data model, progress tracking, LMS integration and privacy-safe storage, plus a script that calls each endpoint to check it really reads and writes the database.",why:"The top backend failures in one study were faked responses with no database behind them (34%) and APIs never implemented (33%)."},
+{id:"pped",label:"Pedagogy",sub:"rubric + reference",kind:"file",x:500,y:585,w:160,h:58,model:"PEDAGOGY.md, written in your words",job:"Learning-science rules (retrieval practice, worked examples, step-by-step feedback, hint ladders, no answer before an attempt), a rubric that cites them, a reference example and a misconception check.",why:"AI reviewers without a checklist and reference squeezed every lesson into the same middling score and missed differences teachers saw."},
+{id:"ptech",label:"Tech stack",sub:"React · Python · DB",kind:"file",x:680,y:585,w:160,h:58,model:"One skill file per technology",job:"Stack-specific conventions and pitfalls, added per project.",why:"Loaded only when that part of the stack is touched. Loading 4 or more skills at once cut their benefit."},
+{id:"pa11y",label:"Accessibility",sub:"WCAG 2.2 · privacy",kind:"file",x:860,y:585,w:160,h:58,model:"Checklist skill",job:"WCAG 2.2 checks and rules for handling children's data under Australian privacy law.",why:"A checklist the CEO runs, and the reviewer checks against. No study has audited the accessibility of agent-built ed-tech, so this one is on you."}
+];
+const S=[
+[[["you","ceo","Educator brief: Year 5 fractions"]],"Checkpoint 1: you give the brief: who the learners are, the curriculum, and what success looks like."],
+[[["ceo","you","Questions → SPEC.md"]],"The CEO asks questions until it can write the spec, and you approve it."],
+[[["ceo","gdr","Brief"],["ceo","cdr","Brief"],["ceo","crs","Brief"]],"Research runs in parallel, each run on its own: curriculum codes, common fraction misconceptions, what similar apps do."],
+[[["gdr","ceo","Notes + sources"],["cdr","ceo","Notes + sources"],["crs","ceo","Notes + sources"]],"The CEO combines the notes. A script checks the links before anything is relied on."],
+[[["ceo","plan","features.json + CONTRACT.md"]],"The planner step: every feature gets acceptance tests, and CONTRACT.md fixes the interfaces between parts. Only Opus may change it."],
+[[["pped","ceo","Rubric + reference + misconceptions"]],"The CEO drafts lessons and questions following PEDAGOGY.md."],
+[[["ceo","you","Content drafts"]],"Checkpoint 2: you approve the content before anything is built on it."],
+[[["you","ceo","Approved with 2 edits"]],""],
+[[["pbe","ceo","Backend playbook + probe"],["ptech","ceo","Stack conventions"]],"The CEO builds the backend against the contract, one feature per fresh session, checking each endpoint with the playbook's request probe."],
+[[["ceo","astra","UI against CONTRACT.md"]],"Only if Astra won your frontend test: it builds the UI after the backend, owning only UI files. Otherwise the CEO builds it with the frontend playbook."],
+[[["astra","ceo","Screens + screenshot checks"]],""],
+[[["ceo","qa","Feature done?"]],"A hook blocks 'done' until the browser QA tester has clicked through every acceptance test."],
+[[["qa","ceo","2 workflows fail → fixed → pass"]],"Each fix has the failing workflow to work from."],
+[[["ceo","tst","Correctness + permissions suites"]],"Code recomputes every fraction in the activities, and checks students can't see teacher data."],
+[[["tst","ceo","Pass"]],""],
+[[["ceo","rev","Diffs + SPEC + CONTRACT"]],"Opus's code goes to Astra for review, and Astra's UI goes to Claude. Neither reviewer sees the author's reasoning."],
+[[["rev","ceo","3 findings, 1 reproduces"]],"Only the finding that reproduces as a failing test gets fixed."],
+[[["ceo","sim","Run questions + tutor"]],"Simulated students try the questions and the tutor."],
+[[["sim","ceo","Q7 too hard · no answer leaks"]],"The CEO rewrites Q7. Real students will still be needed to show learning."],
+[[["ceo","exp","Tune hint wording vs sim score"]],"Optional: tuning the hints is a search with an automatic score, so it goes to the experiment team."],
+[[["exp","ceo","Best variant + dead ends"]],"The team returns the best-scoring variant and a log of what didn't work."],
+[[["pa11y","ceo","WCAG + privacy checklist"]],"The CEO runs the accessibility and privacy checklist."],
+[[["ceo","you","Ready to review + pilot"]],"You review the work, then pilot it with real students."]
+];
+
+const svg=$("#dg");const W=n=>n.w||180,H=n=>n.h||62;const byId=Object.fromEntries(N.map(n=>[n.id,n]));
+let i=0,sel="ceo",playing=false,timer=0,raf=0;
+
+function bd(n,tx,ty,pad){const dx=tx-n.x,dy=ty-n.y;const t=Math.min((W(n)/2+pad)/Math.max(Math.abs(dx),1e-6),(H(n)/2+pad)/Math.max(Math.abs(dy),1e-6));return[n.x+dx*t,n.y+dy*t]}
+function geo(p,q,off){const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1,px=-dy/L,py=dx/L,mx=(p.x+q.x)/2+px*off,my=(p.y+q.y)/2+py*off;const s=bd(p,mx,my,4),e=bd(q,mx,my,9),f=v=>v.toFixed(1);return{d:`M${f(s[0])} ${f(s[1])} Q${f(mx)} ${f(my)} ${f(e[0])} ${f(e[1])}`,lx:.25*s[0]+.5*mx+.25*e[0],ly:.25*s[1]+.5*my+.25*e[1]}}
+function pill(x,y,t){const w=Math.max(60,String(t).length*7.6+24);return`<g class="lb"><rect x="${(x-w/2).toFixed(1)}" y="${(y-14).toFixed(1)}" width="${w.toFixed(1)}" height="28" rx="14"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(t)}</text></g>`}
+function node(n,on,anyOn){
+  const w=W(n),h=H(n),x=n.x-w/2,y=n.y-h/2;
+  const sh=n.kind==="file"?`<path class="sh" d="M${x} ${y}h${w-14}l14 14v${h-14}h-${w}z"/><path class="fold" d="M${x+w-14} ${y}v14h14"/>`:`<rect class="sh" x="${x}" y="${y}" width="${w}" height="${h}" rx="${n.kind==="you"?h/2:n.kind==="check"?4:12}"/>`;
+  const c=["nd","k-"+n.kind,n.bg?"bg":"",n.opt?"opt":"",on?"on":"",n.id===sel?"sel":"",anyOn&&!on?"dim":""].join(" ");
+  return`<g class="${c}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.label)}: ${esc(n.sub)}">${sh}<text class="t1" x="${n.x}" y="${n.y-(n.bg?6:2)}">${esc(n.label)}</text><text class="t2" x="${n.x}" y="${n.y+(n.bg?22:18)}">${esc(n.sub)}</text></g>`;
+}
+function draw(){
+  const act=i?S[i-1][0]:[];const actK=new Set(act.map(m=>m[0]+">"+m[1]));
+  const seen=new Set();for(let k=0;k<i-1;k++)S[k][0].forEach(m=>seen.add(m[0]+">"+m[1]));
+  const on=new Set(act.flat().filter(v=>byId[v]));
+  const pairs=new Set();S.forEach(s=>s[0].forEach(m=>pairs.add(m[0]+">"+m[1])));
+  const grp=G.map(g=>`<g class="grp"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="16"/><text x="${g.x+16}" y="${g.y+24}">${esc(g.t)}</text><text class="s" x="${g.x+16}" y="${g.y+43}">${esc(g.s)}</text></g>`).join("");
+  let ed="",lb="";
+  for(const k of pairs){const[a,b]=k.split(">");const g=geo(byId[a],byId[b],pairs.has(b+">"+a)?14:0);const c=actK.has(k)?"a":seen.has(k)?"p":"";
+    ed+=`<path class="e ${c}" d="${g.d}" marker-end="url(#${c==="a"?"aa":"ar"})"/>`;
+    if(c==="a")act.filter(m=>m[0]+">"+m[1]===k).forEach(m=>{lb+=pill(g.lx,g.ly,m[2])});}
+  const mk=id=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`;
+  svg.innerHTML=`<defs>${mk("ar")}${mk("aa")}</defs>${grp}${ed}${N.map(n=>node(n,on.has(n.id),on.size>0)).join("")}${lb}<g id="pts"></g>`;
+}
+function anim(){
+  cancelAnimationFrame(raf);const ps=[...svg.querySelectorAll(".e.a")];
+  if(!ps.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const g=svg.querySelector("#pts");const dots=ps.map(()=>{const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r","7");c.setAttribute("class","pt");g.appendChild(c);return c});
+  const L=ps.map(p=>p.getTotalLength());let t0=null;
+  const f=t=>{if(t0===null)t0=t;const k=Math.min(1,(t-t0)/1100),e=k<.5?2*k*k:1-((2-2*k)**2)/2;ps.forEach((p,j)=>{const q=p.getPointAtLength(L[j]*e);dots[j].setAttribute("cx",q.x);dots[j].setAttribute("cy",q.y)});if(k<1)raf=requestAnimationFrame(f);else dots.forEach(d=>d.remove())};
+  raf=requestAnimationFrame(f);
+}
+function detail(){
+  const n=byId[sel];$("#dn").textContent=n.label;$("#dm").textContent=n.model;
+  $("#dd").innerHTML=[["Job",n.job],[n.kind==="file"?"Why a file":"Why",n.why]].map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("");
+}
+function panel(){
+  const s=i?S[i-1]:null,name=id=>byId[id].label;
+  $("#cnt").textContent=i?`Example run · step ${i} of ${S.length}`:`Example run · ${S.length} steps`;
+  $("#note").textContent=s?(s[1]||"…"):"Press Play to watch the CEO build a Year 5 fractions practice app.";
+  $("#msg").innerHTML=s?s[0].map(m=>`<b>${esc(name(m[0]))}</b> → <b>${esc(name(m[1]))}</b>: ${esc(m[2])}`).join("<br>"):"";
+  $("#ticks").innerHTML=S.map((_,k)=>`<button class="tk ${k<i?"on":""} ${k===i-1?"now":""}" data-k="${k+1}" aria-label="Go to step ${k+1}"></button>`).join("");
+  $("#play").textContent=playing?"Pause":i>=S.length?"Replay":"Play";
+  $("#bk").disabled=i===0;$("#nx").disabled=i>=S.length;
+}
+function go(n){i=Math.max(0,Math.min(S.length,n));draw();panel();anim()}
+function stop(){playing=false;clearTimeout(timer)}
+function tick(){if(!playing)return;if(i>=S.length){stop();panel();return}go(i+1);timer=setTimeout(tick,2400)}
+$("#play").addEventListener("click",()=>{if(playing){stop();panel();return}if(i>=S.length)i=0;playing=true;tick()});
+$("#nx").addEventListener("click",()=>{stop();go(i+1)});
+$("#bk").addEventListener("click",()=>{stop();go(i-1)});
+$("#rst").addEventListener("click",()=>{stop();go(0)});
+$("#ticks").addEventListener("click",e=>{const b=e.target.closest(".tk");if(b){stop();go(+b.dataset.k)}});
+const choose=e=>{const g=e.target.closest(".nd");if(g){sel=g.dataset.id;detail();draw()}};
+svg.addEventListener("click",choose);
+svg.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();choose(e)}});
+addEventListener("keydown",e=>{if(e.target.closest(".nd,button"))return;if(e.key==="ArrowRight"){stop();go(i+1)}else if(e.key==="ArrowLeft"){stop();go(i-1)}});
+detail();go(0);
+}
+</script>
+</body>
+</html>
