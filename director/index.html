@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent director</title>
+<meta name="claude:search" content="An interactive director view that plays multi-agent AI workflows step by step. Pick a workflow such as a spec-first feature build, a Ralph loop, a two-vendor bug fix, a cross-vendor code review, a research run or an education build loop, then play or step through it to see which agents are working and what messages pass between them. Looks like a live flow diagram with moving message dots beside an agent status list and a message log. You can also paste your own run as JSON to replay it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3ece8);--mute:light-dark(#5e5955,#a99f99);--line:light-dark(#e6e1dd,#2f2723);--acc:#ff4a1c;--cl:#d97757;--oa:light-dark(#161616,#ece6e1);--oat:light-dark(#fff,#120d0b);--ge:#3d74e6;--fi:light-dark(#f2efec,#261f1c);--mx:light-dark(#e6ddd5,#3b302b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,48px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:12px}
+header{padding:20px max(3vw,16px) 8px;max-width:1400px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:end}
+header p{margin:0;color:var(--mute);max-width:62ch}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px max(3vw,16px);max-width:1400px;margin:auto;scrollbar-width:thin}
+nav a{flex:none;display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);color:inherit;text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover{border-color:var(--ink)}
+nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding:0 max(3vw,16px) 24px;max-width:1400px;margin:auto}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.scroll{overflow-x:auto}
+#dg{display:block;width:100%;min-width:760px;height:auto;color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1.5px solid var(--line)}
+.b{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:600 15px "Instrument Sans",sans-serif;cursor:pointer}
+.b:disabled{opacity:.35;cursor:default}
+#play{background:var(--acc);border-color:var(--acc);color:#fff;min-width:100px}
+select.b{font-size:16px;padding:0 10px}
+.ticks{display:flex;gap:3px;flex:1 1 220px}
+.tk{flex:1;height:44px;padding:0;border:0;background:none;position:relative;cursor:pointer}
+.tk::after{content:"";position:absolute;left:0;right:0;top:16px;height:12px;border-radius:3px;background:var(--line)}
+.tk.on::after{background:var(--ink)}
+.tk.now::after{background:var(--acc)}
+aside{display:flex;flex-direction:column;gap:16px}
+.now{background:var(--ink);color:var(--bg);border-radius:16px;padding:18px 20px}
+#cnt{font:700 15px "Instrument Sans",sans-serif;color:var(--acc)}
+#note{font-size:17px;margin:6px 0 0}
+#msg{margin:10px 0 0;font-size:15px;opacity:.85}
+#msg:empty{display:none}
+h3{font:700 15px "Instrument Sans",sans-serif;margin:0 0 4px}
+ul,ol{list-style:none;margin:0;padding:0}
+#ag li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
+#ag b{display:block;font-weight:600;line-height:1.3}
+#ag small{color:var(--mute);font-size:13px}
+#ag em{font-style:normal;font-size:13px;padding:2px 10px;border-radius:999px;background:var(--line);margin-top:2px}
+#ag .s-w em{background:var(--acc);color:#fff}
+#ag .s-d em{background:var(--ink);color:var(--bg)}
+#ag .s-f em{background:none;box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc)}
+#ag .s-q em{background:none;box-shadow:inset 0 0 0 1.5px var(--mute)}
+.dot{width:14px;height:14px;border-radius:4px;margin-top:4px}
+.dot.k-claude{background:var(--cl)}.dot.k-openai{background:var(--oa)}.dot.k-gemini{background:var(--ge)}.dot.k-mix{background:var(--mx)}
+.dot.k-check{box-shadow:inset 0 0 0 2px var(--ink)}.dot.k-file{background:var(--fi);box-shadow:inset 0 0 0 1px var(--ink)}.dot.k-you{border-radius:50%;box-shadow:inset 0 0 0 2.5px var(--ink)}
+#log{max-height:300px;overflow-y:auto}
+#log li{font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+#log li span{color:var(--mute);margin-right:6px}
+#log li.cur b{color:var(--acc)}
+#log:empty::before{content:"No messages yet.";color:var(--mute);font-size:14px}
+.band{max-width:1400px;margin:auto;padding:28px max(3vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;border-top:1.5px solid var(--line)}
+@media(max-width:820px){.band{grid-template-columns:minmax(0,1fr)}}
+#why{font-size:17px;max-width:62ch;margin:0 0 14px}
+#rules li{padding:8px 0 8px 22px;position:relative;max-width:62ch}
+#rules li::before{content:"";position:absolute;left:0;top:16px;width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.side p{margin:0 0 14px;color:var(--mute);max-width:62ch}
+details{border:1.5px solid var(--line);border-radius:12px;padding:0 16px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:220px;font:14px/1.45 ui-monospace,Menlo,monospace;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+#err{color:var(--acc);font-size:14px;min-height:1.4em;margin:6px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+/* diagram */
+.e{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.22;stroke-dasharray:3 5}
+.e.p{opacity:.6;stroke-dasharray:none}
+.e.a{stroke:var(--acc);stroke-width:3;opacity:1;stroke-dasharray:none}
+#ar path{fill:currentColor}#aa path{fill:var(--acc)}
+.iso{stroke:var(--acc);stroke-width:2;stroke-dasharray:1 7;stroke-linecap:round}
+.isot rect{fill:var(--bg);stroke:var(--acc);stroke-width:1.5}
+.isot text{fill:var(--acc);font:600 13.5px "Instrument Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
+.nd text{text-anchor:middle}
+.t1{font:700 19px "Sofia Sans Condensed","Arial Narrow",sans-serif}
+.t2{font:500 13.5px "Instrument Sans",sans-serif;opacity:.85}
+.sh{stroke-width:0}
+.k-claude .sh{fill:var(--cl)}.k-claude text{fill:#1f0f08}
+.k-openai .sh{fill:var(--oa)}.k-openai text{fill:var(--oat)}
+.k-gemini .sh{fill:var(--ge)}.k-gemini text{fill:#fff}
+.k-check .sh{fill:var(--bg);stroke:currentColor;stroke-width:2}
+.k-file .sh{fill:var(--fi);stroke:currentColor;stroke-width:1.2}
+.k-you .sh{fill:var(--bg);stroke:currentColor;stroke-width:3}
+.k-mix .sh{fill:var(--mx)}
+.k-check text,.k-file text,.k-you text,.k-mix text{fill:var(--ink)}
+.fold{fill:none;stroke:currentColor;stroke-width:1.2}
+.s-w .sh{stroke:var(--acc);stroke-width:4}
+.s-f .sh{stroke:var(--acc);stroke-width:3;stroke-dasharray:6 4}
+.gl{fill:var(--bg);stroke:currentColor;stroke-width:1.5}
+.nd .glt{fill:var(--ink);font:700 14px "Instrument Sans",sans-serif;dominant-baseline:central}
+.s-w .gl{fill:var(--acc);stroke:var(--bg);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pu 1.2s ease-in-out infinite}
+.s-d .gl{fill:var(--ink);stroke:var(--bg)}.s-d .glt{fill:var(--bg)}
+.s-f .gl{stroke:var(--acc)}.s-f .glt{fill:var(--acc)}
+@keyframes pu{50%{transform:scale(1.3)}}
+.lb rect{fill:var(--acc)}
+.lb text{fill:#fff;font:600 14px "Instrument Sans",sans-serif;text-anchor:middle;dominant-baseline:central}
+.pt{fill:var(--acc);stroke:var(--bg);stroke-width:2.5}
+@media(prefers-reduced-motion:reduce){.s-w .gl{animation:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Agent director</h1>
+<p>Pick a workflow and press play to see which agents work, what they send each other, and where checks stop them. These are scripted example runs of the setups in your reports, not live sessions.</p>
+</header>
+<nav id="tabs" aria-label="Workflows"></nav>
+<main>
+<section class="stage" aria-label="Workflow diagram">
+<div class="scroll"><svg id="dg" viewBox="0 0 960 560" role="img" aria-label="Agents in the selected workflow and the messages between them"></svg></div>
+<div class="ctl">
+<button class="b" id="rst">Restart</button>
+<button class="b" id="bk">Back</button>
+<button class="b" id="play">Play</button>
+<button class="b" id="nx">Next</button>
+<select class="b" id="spd" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+<div class="ticks" id="ticks"></div>
+</div>
+</section>
+<aside>
+<div class="now" aria-live="polite"><div id="cnt"></div><p id="note"></p><p id="msg"></p></div>
+<div><h3>Agents</h3><ul id="ag"></ul></div>
+<div><h3>Messages, newest first</h3><ol id="log"></ol></div>
+</aside>
+</main>
+<section class="band">
+<div>
+<h2 id="wn"></h2>
+<p id="why"></p>
+<ul id="rules"></ul>
+</div>
+<div class="side">
+<h2>Watching real agents</h2>
+<p>A page here can't read your computer, so it can't watch Claude Code, Codex or Gemini as they run. Live monitoring would need a small local tool that records hook events. You can still replay a run: describe it as JSON below and press Load.</p>
+<details id="rp">
+<summary>Replay your own run</summary>
+<p>Columns run 0–3 left to right and rows 0–4 top to bottom. Kinds: claude, openai, gemini, check, file, you, mix. Statuses: working, done, failed, waiting, idle.</p>
+<textarea id="js" spellcheck="false" aria-label="Run as JSON">{
+  "name": "Example: Astra writes, Claude reviews",
+  "agents": [
+    {"id": "lead", "label": "Opus 5.5 lead", "sub": "controller", "kind": "claude", "col": 0, "row": 2},
+    {"id": "astra", "label": "Codex · Astra", "sub": "writer, own worktree", "kind": "openai", "col": 1.5, "row": 0.6},
+    {"id": "rev", "label": "claude -p", "sub": "fresh reviewer", "kind": "claude", "col": 1.5, "row": 3.4},
+    {"id": "ci", "label": "Tests", "sub": "CI", "kind": "check", "col": 3, "row": 2}
+  ],
+  "steps": [
+    {"msgs": [["lead", "astra", "Maths item generator task"]], "note": "Astra won this domain in the bake-off, so it writes.", "status": {"astra": "working"}},
+    {"msgs": [["astra", "ci", "Patch"]], "note": "Tests run first.", "status": {"ci": "working"}},
+    {"msgs": [["ci", "rev", "Passes, send for review"]], "note": "The reviewer is from a different vendor than the writer.", "status": {"ci": "done", "astra": "done", "rev": "working"}},
+    {"msgs": [["rev", "lead", "1 defect + failing test"]], "note": "Only findings with a failing test count.", "status": {"rev": "done", "lead": "working"}}
+  ]
+}</textarea>
+<div id="err" role="status"></div>
+<div class="row"><button class="b" id="ld">Load</button></div>
+</details>
+</div>
+</section>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NW=170,NH=62,X=c=>95+c*256.7,Y=r=>60+r*110;
+const ST={w:"working",d:"done",f:"failed",q:"waiting",i:"idle"};
+const KINDS=["claude","openai","gemini","check","file","you","mix"];
+
+const WF=[
+{id:"build",name:"Build a feature",
+why:"One strong agent, a written spec, and a hook that won't let it finish until the checks pass. The papers found this does as well as a team of role-split agents.",
+rules:["Raise effort before adding agents.","Use at most 3 parallel worktrees, and only for separate features you can review.","Write AGENTS.md yourself, and don't let agents edit it."],
+agents:[["you","You","spec & merge gate","you",0,2],["lead","Opus 5.5 lead","Claude Code","claude",1,0.6],["spec","SPEC.md","written spec","file",1,3.4],["impl","Implementer","Opus, fresh session","claude",2,2],["hook","Stop hook","tests · lint · types","check",3,0.6],["git","git commit","+ progress log","file",3,3.4]],
+steps:[
+[[["you","lead","Feature request"]],"You ask for a feature. The lead plans; nothing is written yet.","lead:w you:q"],
+[[["lead","you","Clarifying questions"]],"The lead interviews you until it could write the spec.","lead:q you:w"],
+[[["you","lead","Answers"]],"Your answers fix the scope and the acceptance criteria.","you:i lead:w"],
+[[["lead","spec","Writes SPEC.md"]],"The spec becomes the single reference for building and review.","spec:d lead:d"],
+[[["spec","impl","Read in a fresh session"]],"Building starts in a fresh session, so the planning conversation doesn't crowd it.","impl:w"],
+[[["impl","hook","Tries to finish"]],"Claude wants to stop. The Stop hook runs tests, lint and typecheck first.","hook:w"],
+[[["hook","impl","Exit 2: 2 tests fail"]],"Exit code 2 blocks the stop and hands back the failures. The checks are enforced, not optional.","hook:f"],
+[[["impl","hook","Fixes, tries again"]],"Each retry brings new evidence: the failing test output.","hook:w"],
+[[["hook","impl","All checks pass"]],"Only now can the session end.","hook:d"],
+[[["impl","git","Commit + log"]],"The work is saved in git with a progress note for the next session.","impl:d git:d"],
+[[["git","you","Ready to review"]],"You review the diff against SPEC.md before merging.","you:w"]]},
+
+{id:"ralph",name:"Ralph loop",
+why:"Pick a task, implement it, check it, commit, clear the context, repeat. Only one agent writes at a time, and every lap starts fresh.",
+rules:["About 3 repair attempts per failing check and 20–30 turns per session. These are untested starting values.","Block edits to tests and graders, and give the agent a legitimate way to say it's stuck (BLOCKED.md).","The script, not the agent, chooses tasks, runs the checks and sets the passes flag."],
+agents:[["loop","Loop script","owns caps & flags","check",0,2],["tasks","tasks.json","passes: true/false","file",1,0.4],["blocked","BLOCKED.md","legitimate exit","file",1,3.6],["agent","Coding agent","new context each lap","claude",2,2],["gates","Gates","tests · build · e2e","check",3,0.9],["git","git + progress.md","checkpoint","file",3,3.1]],
+steps:[
+[[["loop","tasks","Pick next failing task"]],"The script, not the model, chooses the task: task 7 of 20.","loop:w"],
+[[["loop","agent","Start lap: task 7"]],"A brand-new session that gets only the spec, the task and the progress log.","agent:w"],
+[[["agent","gates","Run checks"]],"The agent implements the task, then the gates run.","gates:w"],
+[[["gates","agent","Fail: e2e test"]],"Repair attempt 1 of 3. The failure output is the new evidence.","gates:f"],
+[[["agent","gates","Repair 1"]],"","gates:w"],
+[[["gates","loop","Pass"]],"The script reads the gate result itself. The agent can't mark its own work done.","gates:d agent:d"],
+[[["loop","tasks","Set passes = true"]],"Only the script writes the passes flag. Tests and graders are write-protected.","tasks:d"],
+[[["loop","git","Commit + log"]],"Save a checkpoint, then clear the context.","git:d agent:i gates:i"],
+[[["loop","agent","New lap: task 8"]],"A fresh session again. Long sessions get worse, so progress is kept in files.","agent:w tasks:i git:i"],
+[[["agent","gates","Run checks"]],"The third repair attempt fails.","gates:f"],
+[[["agent","blocked","Writes why it's stuck"]],"Instead of gaming the test, the agent uses the legitimate exit.","agent:f blocked:d"],
+[[["blocked","loop","Stop and flag"]],"The loop stops this task and flags it for you. It also stops if the same call repeats 3 times, or after about 1.5× as many laps as tasks.","loop:q"]]},
+
+{id:"bug",name:"Hard bug head-to-head",
+why:"Two vendors each write a fix on their own, and a test picks the winner. Letting them discuss it would erase the independence that makes this worth doing.",
+rules:["No shared conversation between the two proposers.","A reproduction test picks the winner; a judge only breaks ties.","The judge sees the diffs without author names."],
+iso:[["a","b","never see each other"]],
+agents:[["lead","Opus 5.5 lead","controller","claude",0,2],["a","Claude worktree","proposal A","claude",1.2,0.5],["b","Codex · Astra","proposal B, own worktree","openai",1.2,3.5],["test","Repro test","must fail first","check",2.1,2],["judge","Gemini judge","authors hidden","gemini",3,0.5],["you","You","merge gate","you",3,3.5]],
+steps:[
+[[["lead","test","Write failing repro test"]],"Before anyone writes a fix, a test reproduces the bug.","lead:w test:d"],
+[[["lead","a","Bug + test"],["lead","b","Bug + test"]],"Two vendors work in separate worktrees and never see each other's work.","lead:q a:w b:w test:i"],
+[[["a","test","Patch A"],["b","test","Patch B"]],"The test decides, not a debate.","test:w"],
+[[["test","lead","Both pass"]],"A tie. If only one passed, it would win outright.","test:d a:d b:d lead:w"],
+[[["lead","judge","Both diffs, no names"]],"A third vendor compares the two diffs against the spec, without knowing who wrote which.","judge:w lead:q"],
+[[["judge","lead","Prefers B: smaller, matches spec"]],"Picking one fix works better than merging the two.","judge:d lead:w"],
+[[["lead","you","Merge B?"]],"You decide whether to merge.","you:w lead:d"]]},
+
+{id:"review",name:"High-stakes review",
+why:"Two separate reviews from different vendors, then tests decide which findings are real. Use it for security, data and money.",
+rules:["Never review again in the same session; it was the worst condition measured.","Don't use a cheap Flash or mini model as the second-vendor reviewer.","Fix only findings whose test fails."],
+iso:[["rc","rx","never see each other"]],
+agents:[["lead","Opus 5.5 lead","wrote the code","claude",0,2],["rc","claude -p","fresh session","claude",1.2,0.5],["rx","codex exec · Astra","top-tier reviewer","openai",1.2,3.5],["cand","candidates.md","both reviews' findings","file",2.1,2],["tests","Failing tests","one per finding","check",3,0.5],["you","You","final say","you",3,3.5]],
+steps:[
+[[["lead","rc","diff + SPEC.md only"],["lead","rx","diff + SPEC.md only"]],"Neither reviewer sees the author's reasoning or the other review.","lead:q rc:w rx:w"],
+[[["rc","cand","6 findings"],["rx","cand","5 findings"]],"Different vendors catch different errors. In one study, this pairing caught 57% of errors, against 43% for two Claude reviews.","rc:d rx:d cand:d"],
+[[["cand","lead","9 candidates"]],"Combining both reviews gives a candidate list, not a verdict, because it brings in more false alarms.","lead:w"],
+[[["lead","tests","A failing test for each"]],"Each finding has to be reproduced.","tests:w"],
+[[["tests","lead","4 reproduce, 5 don't"]],"Only findings that reproduce get fixed.","tests:f"],
+[[["lead","tests","Fix the 4"]],"","tests:w"],
+[[["tests","lead","All pass"]],"A fix only counts once its test passes.","tests:d"],
+[[["lead","you","4 fixed, 5 unconfirmed"]],"You see what was fixed and what couldn't be reproduced.","lead:d you:w"]]},
+
+{id:"research",name:"Research question",
+why:"Several vendors research the same brief separately. Claude writes only from their notes, then a script and a second vendor check the claims.",
+rules:["Every claim gets a URL, and a script checks each one.","The lead writes only from the notes files.","The check for unsupported claims comes from a vendor other than the author."],
+agents:[["you","You","asks the question","you",0,2],["lead","Opus 5.5 lead","brief & synthesis","claude",1,2],["gdr","Gemini Deep Research","independent","gemini",2,0.4],["cdr","ChatGPT deep research","independent","openai",2,1.55],["subs","Claude subagents ×3","distinct angles","claude",2,2.7],["gj","Codex · Astra","claim check","openai",2,3.85],["notes","notes/*.md","URL on every claim","file",3,0.9],["rep","report.md","draft","file",3,2.3],["chk","Citation script","opens every link","check",3,3.7]],
+steps:[
+[[["you","lead","Question"]],"You bring a question.","lead:w you:q"],
+[[["lead","you","Clarifying questions"]],"Vague briefs are a major cause of failed research, so the lead asks first.","you:w lead:q"],
+[[["you","lead","Answers"]],"","you:i lead:w"],
+[[["lead","gdr","Brief"],["lead","cdr","Brief"],["lead","subs","Brief"]],"Three vendors research at the same time, each on its own.","gdr:w cdr:w subs:w lead:q"],
+[[["gdr","notes","Notes"],["cdr","notes","Notes"],["subs","notes","Notes"]],"Each writes its own notes file with a source for every claim.","gdr:d cdr:d subs:d notes:d"],
+[[["notes","lead","Read notes only"]],"The lead writes from the files, not from memory.","lead:w"],
+[[["lead","rep","Writes draft"]],"","rep:w"],
+[[["rep","chk","Open every link"]],"This is a script, not an optional step: it opens every link and recomputes every number.","chk:w"],
+[[["chk","lead","3 dead links, 2 numbers off"]],"","chk:f"],
+[[["rep","gj","Draft, author hidden"]],"A vendor other than the author hunts for claims the sources don't support.","gj:w"],
+[[["gj","lead","4 unsupported claims"]],"","gj:d"],
+[[["lead","rep","Fixes"]],"","chk:d rep:d"],
+[[["rep","you","Report + caveats"]],"You spot-check the claims your decisions rest on.","lead:d you:w"]]},
+
+{id:"edu",name:"Education build loop",
+why:"Each lesson passes automatic checks, then a group of simulated students, then a rubric judge from another vendor. This catches bad tutoring before real students see it.",
+rules:["Simulated students screen questions and tutors; they never prove learning.","Measure learning with delayed tests taken without AI.","Enforce answer-withholding in code, not just in the prompt."],
+agents:[["loop","edu-loop.sh","owns caps & flags","check",0,2],["writer","Lesson writer","Opus or Astra","claude",1,0.6],["gates","Automatic checks","keys · links · coverage","check",2,0.6],["sims","Simulated students","cheap mixed models ×20","mix",2,3.4],["judge","Rubric judge","Gemini, other vendor","gemini",3,2],["git","git commit","passes = true","file",1,3.4],["you","You","real-student pilot","you",3,3.6]],
+steps:[
+[[["loop","writer","Lesson 4 + PEDAGOGY.md"]],"The task lists learning objectives. PEDAGOGY.md has the numbered rules the judge will cite.","writer:w"],
+[[["writer","gates","Draft lesson"]],"The cheapest checks run first: format, recomputed answer keys, links, and whether every objective is tested.","gates:w"],
+[[["gates","writer","Q3 answer key wrong"]],"","gates:f"],
+[[["writer","gates","Revision 1"]],"","gates:w"],
+[[["gates","sims","Run the tutor"]],"Each simulated student combines a persona, a misconception and a behaviour: cooperative, answer-seeking or disengaged.","gates:d sims:w"],
+[[["sims","judge","40 transcripts"]],"Cheap, weaker models play the students; a stronger model judges.","sims:d judge:w"],
+[[["judge","writer","Fails T2: gave the answer away"]],"The judge quotes the failing passage and names the rule it breaks.","judge:f writer:w"],
+[[["writer","gates","Revision 2 (last)"]],"Two revision rounds at most.","gates:w judge:i sims:i"],
+[[["gates","sims","Run the tutor"]],"","gates:d sims:w"],
+[[["sims","judge","40 transcripts"]],"","sims:d judge:w"],
+[[["judge","loop","Pass, rules cited"]],"The tutor never gave an answer away and never gave in to pushback.","judge:d writer:d"],
+[[["loop","git","Commit, passes = true"]],"","git:d"],
+[[["git","you","Batch ready to pilot"]],"Simulated students screen lessons; only real students show whether they learn.","you:w loop:d"]]}
+];
+
+let custom=null,cur=WF[0],i=0,playing=false,timer=0,raf=0,speed=1;
+const all=()=>custom?[...WF,custom]:WF;
+const svg=$("#dg");
+const nameOf=id=>(cur.agents.find(a=>a[0]===id)||[id,id])[1];
+
+function states(n){
+  const m={};cur.agents.forEach(a=>m[a[0]]="i");
+  for(let k=0;k<n;k++)for(const t of (cur.steps[k][2]||"").split(/\s+/).filter(Boolean)){const[id,s]=t.split(":");if(id in m&&s in ST)m[id]=s}
+  return m;
+}
+function bd(n,tx,ty,pad){
+  const dx=tx-n.x,dy=ty-n.y;
+  const t=Math.min((NW/2+pad)/Math.max(Math.abs(dx),1e-6),(NH/2+pad)/Math.max(Math.abs(dy),1e-6));
+  return[n.x+dx*t,n.y+dy*t];
+}
+function geo(p,q,off){
+  const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy)||1,px=-dy/L,py=dx/L;
+  const mx=(p.x+q.x)/2+px*off,my=(p.y+q.y)/2+py*off;
+  const s=bd(p,mx,my,4),e=bd(q,mx,my,9),f=v=>v.toFixed(1);
+  return{d:`M${f(s[0])} ${f(s[1])} Q${f(mx)} ${f(my)} ${f(e[0])} ${f(e[1])}`,lx:.25*s[0]+.5*mx+.25*e[0],ly:.25*s[1]+.5*my+.25*e[1],s,e};
+}
+function pill(x,y,t,cls){
+  const w=Math.max(60,String(t).length*7.6+24);
+  return`<g class="${cls}"><rect x="${(x-w/2).toFixed(1)}" y="${(y-14).toFixed(1)}" width="${w.toFixed(1)}" height="28" rx="14"/><text x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(t)}</text></g>`;
+}
+function node(n,s){
+  const x=n.x-NW/2,y=n.y-NH/2;
+  const sh=n.kind==="file"
+    ?`<path class="sh" d="M${x} ${y}h${NW-16}l16 16v${NH-16}h-${NW}z"/><path class="fold" d="M${x+NW-16} ${y}v16h16"/>`
+    :`<rect class="sh" x="${x}" y="${y}" width="${NW}" height="${NH}" rx="${n.kind==="you"?NH/2:n.kind==="check"?4:12}"/>`;
+  const g={d:"✓",f:"✕",q:"…"}[s]||"";
+  const gl=s==="i"?"":`<circle class="gl" cx="${x+NW-4}" cy="${y+4}" r="12"/><text class="glt" x="${x+NW-4}" y="${y+5}">${g}</text>`;
+  return`<g class="nd k-${n.kind} s-${s}">${sh}<text class="t1" x="${n.x}" y="${n.y-2}">${esc(n.label)}</text><text class="t2" x="${n.x}" y="${n.y+18}">${esc(n.sub)}</text>${gl}</g>`;
+}
+function draw(){
+  const A={};cur.agents.forEach(a=>A[a[0]]={label:a[1],sub:a[2],kind:a[3],x:X(a[4]),y:Y(a[5])});
+  const st=states(i);
+  const seen=new Set();for(let k=0;k<i-1;k++)cur.steps[k][0].forEach(m=>seen.add(m[0]+">"+m[1]));
+  const act=i?cur.steps[i-1][0]:[];const actK=new Set(act.map(m=>m[0]+">"+m[1]));
+  const pairs=new Set();cur.steps.forEach(s=>s[0].forEach(m=>pairs.add(m[0]+">"+m[1])));
+  let iso="",ed="",lb="";
+  (cur.iso||[]).forEach(([a,b,t])=>{
+    const p=A[a],q=A[b];if(!p||!q)return;
+    const g=geo(p,q,0);
+    iso+=`<line class="iso" x1="${g.s[0].toFixed(1)}" y1="${g.s[1].toFixed(1)}" x2="${g.e[0].toFixed(1)}" y2="${g.e[1].toFixed(1)}"/>`+pill(g.lx,g.ly,"✕ "+t,"isot");
+  });
+  for(const k of pairs){
+    const[a,b]=k.split(">");if(!A[a]||!A[b])continue;
+    const g=geo(A[a],A[b],pairs.has(b+">"+a)?20:0);
+    const c=actK.has(k)?"a":seen.has(k)?"p":"";
+    ed+=`<path class="e ${c}" d="${g.d}" marker-end="url(#${c==="a"?"aa":"ar"})"/>`;
+    if(c==="a")act.filter(m=>m[0]+">"+m[1]===k).forEach(m=>{lb+=pill(g.lx,g.ly,m[2],"lb")});
+  }
+  const mk=id=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`;
+  svg.innerHTML=`<defs>${mk("ar")}${mk("aa")}</defs>${iso}${ed}${Object.keys(A).map(id=>node(A[id],st[id])).join("")}${lb}<g id="pts"></g>`;
+  svg.setAttribute("aria-label",`${cur.name}: ${cur.agents.length} agents. `+(act.length?act.map(m=>`${nameOf(m[0])} to ${nameOf(m[1])}: ${m[2]}`).join("; "):"Not started."));
+}
+function anim(){
+  cancelAnimationFrame(raf);
+  const ps=[...svg.querySelectorAll(".e.a")];
+  if(!ps.length||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const g=svg.querySelector("#pts");
+  const dots=ps.map(()=>{const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("r","7");c.setAttribute("class","pt");g.appendChild(c);return c});
+  const L=ps.map(p=>p.getTotalLength()),dur=1100/speed;let t0=null;
+  const f=t=>{
+    if(t0===null)t0=t;
+    const k=Math.min(1,(t-t0)/dur),e=k<.5?2*k*k:1-((2-2*k)**2)/2;
+    ps.forEach((p,j)=>{const q=p.getPointAtLength(L[j]*e);dots[j].setAttribute("cx",q.x);dots[j].setAttribute("cy",q.y)});
+    if(k<1)raf=requestAnimationFrame(f);else dots.forEach(d=>d.remove());
+  };
+  raf=requestAnimationFrame(f);
+}
+function panel(){
+  const n=cur.steps.length,st=states(i),s=i?cur.steps[i-1]:null;
+  $("#cnt").textContent=i?`Step ${i} of ${n}`:`Ready · ${n} steps`;
+  $("#note").textContent=i?(s[1]||"…"):"Press Play to watch the run, or step through it with Next.";
+  $("#msg").innerHTML=s?s[0].map(m=>`<b>${esc(nameOf(m[0]))}</b> → <b>${esc(nameOf(m[1]))}</b>: ${esc(m[2])}`).join("<br>"):"";
+  $("#ag").innerHTML=cur.agents.map(a=>`<li class="s-${st[a[0]]}"><span class="dot k-${a[3]}"></span><span><b>${esc(a[1])}</b><small>${esc(a[2])}</small></span><em>${ST[st[a[0]]]}</em></li>`).join("");
+  let lg="";for(let k=i-1;k>=0;k--)lg+=cur.steps[k][0].map(m=>`<li class="${k===i-1?"cur":""}"><span>${k+1}</span><b>${esc(nameOf(m[0]))} → ${esc(nameOf(m[1]))}</b> ${esc(m[2])}</li>`).join("");
+  $("#log").innerHTML=lg;
+  $("#ticks").innerHTML=cur.steps.map((_,k)=>`<button class="tk ${k<i?"on":""} ${k===i-1?"now":""}" data-k="${k+1}" aria-label="Go to step ${k+1}"></button>`).join("");
+  $("#play").textContent=playing?"Pause":i>=n?"Replay":"Play";
+  $("#bk").disabled=i===0;$("#nx").disabled=i>=n;
+  $("#tabs").innerHTML=all().map(w=>`<a href="#${w.id}" class="${w===cur?"on":""}"${w===cur?' aria-current="page"':""}>${esc(w.name)}</a>`).join("");
+  $("#wn").textContent=cur.name;$("#why").textContent=cur.why;
+  $("#rules").innerHTML=cur.rules.map(r=>`<li>${esc(r)}</li>`).join("");
+}
+function go(n){i=Math.max(0,Math.min(cur.steps.length,n|0));draw();panel();anim()}
+function stop(){playing=false;clearTimeout(timer)}
+function tick(){if(!playing)return;if(i>=cur.steps.length){stop();panel();return}go(i+1);timer=setTimeout(tick,2300/speed)}
+function play(){if(playing){stop();panel();return}if(i>=cur.steps.length)i=0;playing=true;tick()}
+function pick(id,n){stop();cur=all().find(w=>w.id===id)||WF[0];go(n||0)}
+function load(txt){
+  const j=JSON.parse(txt);
+  if(!j||!Array.isArray(j.agents)||!Array.isArray(j.steps))throw Error('Needs "agents" and "steps" arrays.');
+  const ids=new Set();
+  const agents=j.agents.map((a,k)=>{
+    const id=String(a&&a.id||"");
+    if(!/^[\w-]+$/.test(id))throw Error(`Agent ${k+1} needs an id made of letters, digits or hyphens.`);
+    if(ids.has(id))throw Error(`Two agents share the id "${id}".`);ids.add(id);
+    return[id,String(a.label||id),String(a.sub||""),KINDS.includes(a.kind)?a.kind:"mix",Math.min(3,Math.max(0,+a.col||0)),Math.min(4,Math.max(0,+a.row||0))];
+  });
+  const rev={working:"w",done:"d",failed:"f",waiting:"q",idle:"i"};
+  const steps=j.steps.map((s,k)=>{
+    const m=(s&&Array.isArray(s.msgs)?s.msgs:[]).map(x=>{
+      if(!Array.isArray(x)||!ids.has(x[0])||!ids.has(x[1]))throw Error(`Step ${k+1} names an agent that isn't in "agents".`);
+      if(x[0]===x[1])throw Error(`Step ${k+1}: an agent can't message itself.`);
+      return[x[0],x[1],String(x[2]||"")];
+    });
+    return[m,String(s&&s.note||""),Object.entries(s&&s.status||{}).filter(([id])=>ids.has(id)).map(([id,v])=>id+":"+(rev[v]||"i")).join(" ")];
+  });
+  if(!steps.length)throw Error("Add at least one step.");
+  return{id:"yours",name:String(j.name||"Your run"),why:String(j.why||"Loaded from your JSON."),rules:[],agents,steps,
+    iso:(Array.isArray(j.isolated)?j.isolated:[]).filter(p=>Array.isArray(p)&&ids.has(p[0])&&ids.has(p[1])).map(p=>[p[0],p[1],String(p[2]||"no contact")])};
+}
+
+$("#play").addEventListener("click",play);
+$("#nx").addEventListener("click",()=>{stop();go(i+1)});
+$("#bk").addEventListener("click",()=>{stop();go(i-1)});
+$("#rst").addEventListener("click",()=>{stop();go(0)});
+$("#spd").addEventListener("change",e=>{speed=+e.target.value||1});
+$("#ticks").addEventListener("click",e=>{const b=e.target.closest(".tk");if(b){stop();go(+b.dataset.k)}});
+addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(id!==cur.id&&all().some(w=>w.id===id))pick(id,0)});
+$("#ld").addEventListener("click",()=>{
+  try{custom=load($("#js").value);$("#err").textContent="";if(location.hash==="#yours")pick("yours",0);else location.hash="yours"}
+  catch(e){$("#err").textContent="Couldn't load: "+e.message}
+});
+addEventListener("keydown",e=>{
+  if(e.target.closest("textarea,input,select,summary"))return;
+  if(e.key==="ArrowRight"){stop();go(i+1)}
+  else if(e.key==="ArrowLeft"){stop();go(i-1)}
+  else if(e.key===" "&&!e.target.closest("button,a")){e.preventDefault();play()}
+});
+addEventListener("claude:export",e=>e.detail.setRows("#log",cur.steps.flatMap((s,k)=>s[0].map(m=>({Step:String(k+1),From:nameOf(m[0]),To:nameOf(m[1]),Message:m[2],Note:s[1]})))));
+window.claude?.hot?.snapshot?.(()=>({wf:cur.id,i,custom,txt:$("#js").value,speed}));
+
+function start(d){
+  d=d||{};
+  if(d.custom&&Array.isArray(d.custom.agents))custom=d.custom;
+  if(typeof d.txt==="string")$("#js").value=d.txt;
+  if(d.speed){speed=+d.speed||1;$("#spd").value=String(speed)}
+  const h=location.hash.slice(1);
+  const w=all().find(x=>x.id===h)||all().find(x=>x.id===d.wf)||WF[0];
+  pick(w.id,w.id===d.wf?d.i:0);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
