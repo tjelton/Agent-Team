@@ -62,12 +62,12 @@ How they're kept:
 - Source: mine
 
 ### P04: Low load beats many small steps
-- Principle: "go slowly" means keeping what students must hold in mind small, not splitting the topic into ever more screens. Every step connects back to the overview (P01).
-- Why: both builds followed "one idea at a time" with 23 and 30 steps, and the load still felt too high.
-- Looks like: a handful of stages, each anchored to the whole, with detail available on demand.
-- Doesn't look like: a long chain of isolated screens where students must remember earlier ones.
+- Principle: "go slowly" means keeping what students must hold in mind small, not splitting the topic into ever more screens. Every step connects back to the overview (P01). This covers explore and practice screens too: finishing the lesson doesn't mean students can take everything in at once.
+- Why: both builds followed "one idea at a time" with 23 and 30 steps, and the load still felt too high. In run 3 the walkthrough was much better, but its final "your turn" screen showed everything at once.
+- Looks like: a handful of stages, each anchored to the whole, with detail available on demand. A "your turn" screen opens with the one thing to change and the one result to watch; the rest is opened when wanted.
+- Doesn't look like: a long chain of isolated screens where students must remember earlier ones; or a free-play screen with the plot, formula, working table, presets, panels and shortcuts all showing.
 - Applies to: all
-- Seen in: Pearson r, runs 1 and 2 (F1, F3)
+- Seen in: Pearson r, runs 1, 2 and 3 (F1, F3, F5)
 - Source: mine
 
 ### P05: Maths looks like maths

@@ -13,6 +13,9 @@ there's a clear reason not to.
 2. **Low load beats many small steps** (firm, P04). "Go slowly" means students hold little
    in mind at once, not more screens. Prefer a handful of stages tied to the whole, with
    extra detail on demand, over a long chain of isolated screens.
+   This includes explore, practice and "your turn" screens: open with one thing to do and
+   one result to watch, and keep tables, extra controls, presets and shortcuts closed until
+   the student wants them.
 3. **Maths looks like maths** (firm, P05). Typeset every formula properly with KaTeX or
    MathJax, bundled into the page so it works offline. No plain-text approximations.
 4. **One colour per idea, everywhere** (default, P02). Each part of a formula keeps one

@@ -45,3 +45,13 @@ Looking at: the agent's report saying the Claude review was blocked.
 > Okay, gpt is done, but I don't think the calude worked
 
 Fed: agent/AGENTS.md (a review that can't run is reported, never silently replaced).
+
+## F5 · 2026-12-22 · Pearson r, run 3 (Claude Opus lead, new setup with the playbook)
+Looking at: the finished lesson, after trying it.
+
+> Yeah, this one is so much better. I'd give it to students. The only thing is I worry that the
+> do it yourself part has too much information at one place.
+
+Fed: P04 (third time; now also covers explore and practice screens). First build you'd give to
+students. It was built with P01–P05, on the same topic they came from. "Doesn't match my style"
+(F3) didn't come up again.
