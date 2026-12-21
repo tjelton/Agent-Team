@@ -8,9 +8,13 @@ How to set up a project and start its lead, with any tool. Run from the Agent-Te
 agent/new-project.sh experiments/<name>
 ```
 
-This copies the agent in, creates `BRIEF.md` (with an Inbox) and `BRIEF-HISTORY.md`, and
-starts a git repo. Fill in the brief by dictating (see the rules at the top of `BRIEF.md`),
-then commit the starting point:
+This copies the agent in, creates `BRIEF.md` (with an Inbox), `BRIEF-HISTORY.md` and
+`RUN-INFO.md` (agent version now, model and effort filled in by the lead), and starts a git
+repo. It also copies your feedback log to `helpers/owner-feedback.md` for the owner's-eye
+helper, so the helper and review tools you choose below can read it.
+
+Fill in the brief by dictating (see the rules at the top of `BRIEF.md`), then commit the
+starting point:
 
 ```
 cd experiments/<name> && git add -A && git commit -m "Starting point"
@@ -27,6 +31,10 @@ Claude.
 |---|---|
 | Claude | `REVIEW_TOOL=codex` (helpers run as Claude subagents) |
 | Codex (GPT) | `HELPER_TOOL=codex` and `REVIEW_TOOL=claude` |
+
+Helpers and the review stop after 30 minutes. To change that, set `HELPER_TIMEOUT` or
+`REVIEW_TIMEOUT` (seconds) in `tools.env`. Run by script, a Claude helper can use its listed
+tools without asking, which for `qa-tester` includes running commands.
 
 ## 3. Start the lead
 

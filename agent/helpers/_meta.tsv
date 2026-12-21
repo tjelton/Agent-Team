@@ -1,2 +1,3 @@
 researcher	Researches one angle of the project's topic and writes cited notes to research/. Use in the research step, one per angle.	WebSearch, WebFetch, Read, Write
-qa-tester	Tests the built app in a real browser against SPEC.md's acceptance tests and the playbooks. Use after each feature and before the final report.	Bash, Read, Write
+owners-eye	Predicts what the user would say about the lesson, from the brief, their past feedback and screenshots. Use on the first slice, before building the rest, and again on the finished build.	Read, Write, Glob, Grep
+qa-tester	Tests the built app in a real browser against SPEC.md's acceptance tests and the playbooks. Use on the finished build, and again on changed screens after the last fixes.	Bash, Read, Write

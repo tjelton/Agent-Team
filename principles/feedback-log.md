@@ -55,3 +55,19 @@ Looking at: the finished lesson, after trying it.
 Fed: P04 (third time; now also covers explore and practice screens). First build you'd give to
 students. It was built with P01–P05, on the same topic they came from. "Doesn't match my style"
 (F3) didn't come up again.
+
+## F6 · 2026-12-22 · Pearson r, run 3 (free play simplified)
+Looking at: the free-play screen after it was cut to the plot, r and one prompt, with the rest in closed panels.
+
+> Yeah, its much better
+
+Fed: P04 (confirms the fix for F5).
+
+## F7 · 2026-12-22 · Principles (not a build)
+Looking at: the list of research principles, and whether more rules could be drawn from what you'd said.
+
+> Yeah, get rid of R05. Are there any other rules you can generalise from what I've told you, for
+> example, making it easy to see the connections between things, like with the equations
+
+Fed: P02 (widened from colour to connections), R05 deleted, and P06–P09, drafted from your words in
+the Pearson brief and approved by you.
