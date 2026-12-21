@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Current agent</title>
-<meta name="claude:search" content="A diagram of the current ed-tech agent: one lead agent following a written workflow, two helper subagents for research and browser testing, check scripts and a cross-vendor review. Click a part to see what it does or play an example run.">
+<meta name="claude:search" content="A diagram of the current ed-tech agent: one lead agent following a written workflow and a pedagogy playbook, two helpers for research and browser testing, a cross-vendor review, and a retro that turns your feedback into the next run's rules. Click a part to see what it does or play an example run.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
@@ -87,7 +87,7 @@ ul.k li::before{content:"";position:absolute;left:0;top:15px;width:10px;height:1
 <body>
 <header>
 <h1>Current agent</h1>
-<p>What exists today, as of 20 December: one lead that follows a written workflow, calls two helpers and runs one review from another vendor. That's all of it: four short prompt files and one script. Click any part to see what it does, or press Play to watch a run.</p>
+<p>What exists today, as of 21 December: one lead (any model) that follows a written workflow and a playbook built from your feedback, calls two helpers, gets reviewed by another vendor, and asks what you'd change. A retro turns your answer into the next run's rules.</p>
 </header>
 <main>
 <section class="stage" aria-label="Setup diagram">
@@ -110,9 +110,9 @@ ul.k li::before{content:"";position:absolute;left:0;top:15px;width:10px;height:1
 </aside>
 </main>
 <section class="band">
-<div><h2>That's the whole agent</h2><p>Files in <b>agent/</b>: AGENTS.md, two helper prompts in helpers/, a review prompt, and helper.sh and review.sh to run them with any model. CLAUDE.md and .claude/agents/ are thin Claude adapters. <b>new-project.sh</b> copies them into a project.</p></div>
-<div><h2>Smoke-tested</h2><p>The lead knows its steps and stops, finds both helpers, and says it will stay in its folder (not yet seen in a real run). The Antigravity review caught both planted flaws.</p></div>
-<div><h2>Not built yet</h2><p>Playbooks, student simulator, hooks, routing file. See proposal/edtech-scaffold.html for the full design.</p></div>
+<div><h2>That's the whole agent</h2><p>Files in <b>agent/</b>: AGENTS.md (10 steps), the playbook in playbooks/, two helper prompts, a review prompt, helper.sh and review.sh (tools.env picks the tools), RUN.md for starting a run and RETRO.md for afterwards.</p></div>
+<div><h2>Tried for real</h2><p>Two runs on Pearson's r, one led by Opus, one by GPT-6.3 Astra: near-identical lessons, all checks passed, but too much load and no overview. That feedback became the playbook. Smoke-tested on 21 December: Codex runs the Claude review, which runs checks and judges the playbook.</p></div>
+<div><h2>Not built yet</h2><p>Student simulator, hooks that block "done", a routing file for models. See proposal/edtech-scaffold.html for the full design.</p></div>
 </section>
 <script>
 {
@@ -121,23 +121,26 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 
 const G=[];
 const N=[
-{id:"you",label:"You",sub:"brief · 2 approvals · score",kind:"you",x:500,y:55,w:220,model:"The owner",job:"Write BRIEF.md, answer the lead's questions, approve the spec and the content, paste one research prompt into Gemini and ChatGPT, and score the result yourself.",why:"You only ever talk to the lead."},
-{id:"lead",label:"Lead · Opus 5.5",sub:"follows AGENTS.md (9 steps)",kind:"claude",x:500,y:235,w:280,h:96,bg:1,model:"Claude Opus 5.5 in Claude Code · agent/AGENTS.md",job:"Brief → spec (you approve) → research → content (you approve) → checks first → build → QA → review → report. Keeps SPEC.md and PROGRESS.md as it goes.",why:"Never says done without running a check, never edits tests to pass, writes BLOCKED.md if stuck 3 times. Plain text, so any model could lead from it."},
-{id:"res",label:"researcher",sub:"helper · 2–3 in parallel",kind:"claude",x:160,y:400,w:220,model:"helpers/researcher.md (any model, via scripts/helper.sh)",job:"Researches one angle, cites every claim, writes research/<angle>.md. The lead combines these with the Gemini and ChatGPT reports you paste in.",why:"Keeps searching out of the lead's context."},
-{id:"qa",label:"qa-tester",sub:"helper · real browser",kind:"claude",x:500,y:400,w:220,model:"helpers/qa-tester.md (any model, via scripts/helper.sh)",job:"Clicks through every acceptance test with Playwright, screenshots at iPad and desktop size, reports failures without fixing them.",why:"A separate browser tester was the biggest quality gain in the research."},
-{id:"rev",label:"Review · Antigravity",sub:"scripts/review.sh",kind:"gemini",x:840,y:400,w:220,model:"Codex if installed, else Antigravity, else claude -p",job:"Reviews the project against SPEC.md and lists defects with steps to reproduce. The lead fixes only what it can reproduce.",why:"A different vendor catches what the author misses."}
+{id:"you",label:"You",sub:"brief · feedback",kind:"you",x:500,y:55,w:220,model:"The owner",job:"Dictate the brief (BRIEF.md Inbox, kept word for word in BRIEF-HISTORY.md), type Start, then say what you'd change at the end.",why:"You only ever talk to the lead, and only twice: at the start and at the end."},
+{id:"play",label:"Playbook",sub:"playbooks/pedagogy.md",kind:"file",x:150,y:150,w:210,model:"agent/playbooks/, copied into each project",job:"Short rules for how you want lessons built: whole first, low load, typeset maths, one colour per idea, show the working in a table.",why:"Distilled from your own feedback, so each run starts from what earlier runs taught."},
+{id:"lead",label:"Lead · Opus or Astra",sub:"follows AGENTS.md (10 steps)",kind:"claude",x:500,y:235,w:300,h:96,bg:1,model:"Any model: Claude Code or Codex, reading agent/AGENTS.md",job:"Brief → spec → research → content → checks first → build → QA → review → report → asks for your feedback. No approval stops once the brief is final. Keeps SPEC.md and PROGRESS.md.",why:"Never says done without a check, never changes what a check expects, never quietly does less than the spec, reports a blocked review instead of reviewing itself."},
+{id:"retro",label:"Retro",sub:"after each run",kind:"file",x:850,y:150,w:210,model:"agent/RETRO.md, run from the Agent-Team folder",job:"Your words go into principles/feedback-log.md, get generalised into principles (P01…), and the playbook is rewritten from them. Transcripts are read for setup problems.",why:"So the setup improves with every run, from your feedback, not from guesses."},
+{id:"res",label:"researcher",sub:"helper · 2–3 in parallel",kind:"claude",x:160,y:400,w:220,model:"helpers/researcher.md (any model, via scripts/helper.sh or native subagents)",job:"Researches one angle, cites every claim, writes research/<angle>.md. Content waits for it.",why:"Keeps searching out of the lead's context."},
+{id:"qa",label:"qa-tester",sub:"helper · real browser",kind:"claude",x:500,y:400,w:220,model:"helpers/qa-tester.md (any model)",job:"Clicks through every acceptance test with Playwright, judges each playbook rule as met or not, screenshots at the brief's screen sizes. Reports, doesn't fix.",why:"A separate browser tester was the biggest quality gain in the research."},
+{id:"rev",label:"Review · other vendor",sub:"scripts/review.sh",kind:"openai",x:840,y:400,w:220,model:"tools.env picks it: Codex when Claude leads, claude -p when Codex leads",job:"Reviews against SPEC.md and the playbook, runs the checks, opens the app, changes nothing. The lead fixes only what it can reproduce.",why:"A different vendor catches what the author misses. You've authorised sending the project to it."}
 ];
 const S=[
-[[["you","lead","Brief · \"Start\""]],"You fill in BRIEF.md and type Start."],
-[[["lead","you","Questions, then SPEC.md"]],"Checkpoint 1: you approve the spec."],
-[[["lead","res","One angle each"]],"You also paste the research prompt into Gemini and ChatGPT."],
-[[["res","lead","Cited notes"]],"The lead combines everything and drafts the content."],
-[[["lead","you","Approve the content?"]],"Checkpoint 2."],
-[[["lead","qa","Test in a browser"]],"After writing the checks and building feature by feature."],
+[[["you","lead","Brief · \"Start\""]],"You dictate the brief, then type Start."],
+[[["play","lead","Rules to follow"]],"The lead reads the playbook and writes SPEC.md, saying how it meets each rule. No stop for approval."],
+[[["lead","res","One angle each"]],"Two or three researchers in parallel."],
+[[["res","lead","Cited notes"]],"Content waits for the research, then the lead writes checks first and builds feature by feature."],
+[[["lead","qa","Test spec + playbook"]],""],
 [[["qa","lead","Failures, with steps"]],"The lead fixes them."],
-[[["lead","rev","Review against SPEC.md"]],""],
+[[["lead","rev","Review spec + playbook"]],""],
 [[["rev","lead","Defects"]],"Only reproduced ones get fixed."],
-[[["lead","you","Report"]],"You score the checklist yourself."]
+[[["lead","you","Report · what would you change?"]],"Your answer is saved word for word in FEEDBACK.md."],
+[[["you","retro","Your feedback"]],"Into the feedback log, generalised into principles."],
+[[["retro","play","Updated rules"]],"The next run starts from them."]
 ];
 const svg=$("#dg");const W=n=>n.w||180,H=n=>n.h||62;const byId=Object.fromEntries(N.map(n=>[n.id,n]));
 let i=0,sel="lead",playing=false,timer=0,raf=0;
