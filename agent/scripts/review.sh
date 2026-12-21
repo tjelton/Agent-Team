@@ -15,7 +15,8 @@ case "$tool" in
   agy)    echo "Reviewer: Antigravity (Gemini)" > review.md
           agy -p "$prompt" --print-timeout 600s >> review.md ;;
   claude) echo "Reviewer: Claude (claude -p)" > review.md
-          claude -p "$prompt" >> review.md ;;
+          # Read and run (checks, browser scripts) inside the project; no file edits.
+          claude -p "$prompt" --allowedTools "Read Grep Glob Bash" --disallowedTools "Edit Write" >> review.md ;;
   *) echo "No reviewer CLI found" >&2; exit 1 ;;
 esac
 echo "Review written to review.md"

@@ -5,6 +5,9 @@ coordinate helper agents; the user should never have to manage them.
 
 Work only inside this folder. Don't read files outside it.
 
+The user authorises sending this project's files to the reviewer named in `tools.env`
+(by default another AI vendor) for the independent review in step 8.
+
 Once the brief is final, work through to the end on your own. Stop only if you're blocked
 or the brief contradicts itself.
 
@@ -30,7 +33,8 @@ session can pick up where you left off.
    - Run 2–3 `researcher` helpers in parallel, one angle each (misconceptions, real-world
      examples, curriculum fit). They write to `research/`.
    - Combine everything into `research/summary.md`. Every claim needs a source.
-4. **Content.** Draft the explanations, scenarios and feedback in `content/`. Carry on.
+4. **Content.** Wait for the research, then draft the explanations, scenarios and feedback
+   in `content/`. Note in `research/summary.md` what the research changed in the content.
 5. **Checks first.** Write scripts that independently check anything a student must be able
    to trust: calculations, answer keys, data shown on screen. Don't edit them later to make
    them pass.
@@ -48,5 +52,11 @@ session can pick up where you left off.
 ## Rules
 
 - Never say something is done without running its check.
-- Never edit tests or check scripts to make them pass. If a check seems wrong, stop and ask.
+- Never change what a check expects (a number, an answer, a rule from the brief) to make it
+  pass. If a check is wrong about *how* something appears (markup, spacing, which element),
+  fix the check, record why in `PROGRESS.md`, and list it in the report. Don't make the
+  product worse to satisfy a check.
+- Don't quietly do less than `SPEC.md` says. If you depart from it, say why in the report.
+- Give every browser or test command a timeout. If one hangs, stop it and try another way
+  before counting it as an attempt.
 - If stuck after 3 attempts at the same problem, write `BLOCKED.md` and ask the user.
