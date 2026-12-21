@@ -23,7 +23,61 @@ Copy this block, give it the next ID, and fill in what you can. One line per fie
 
 ## My principles
 
-<!-- Your own entries go here, starting at P01. -->
+Generalised from your feedback on finished builds (`feedback-log.md`, entries F1, F2…).
+How they're kept:
+
+- **General, but no further than the evidence.** Each is written for any topic, not just the
+  one it came from, and says how often it has been seen. Seen once: a strong default. Seen in
+  two or more projects: a firm rule.
+- **Merge, don't pile up.** Feedback that is really the same idea strengthens an existing
+  principle instead of adding a new one.
+- **Clashes get asked about.** If new feedback goes against a principle, Claude asks whether
+  the principle has changed or this case is different, and records the answer.
+
+### P01: Whole first, then the parts
+- Principle: before building something up step by step (a formula, a procedure, an argument), show the whole thing. Keep it on screen as the anchor, and at each step highlight the part being filled in.
+- Why: both Pearson builds started from nothing and assembled the formula piece by piece; students lose sight of where they're going.
+- Looks like: the full formula for r at the top from step 1, greyed out, with each piece lighting up as it's explained.
+- Doesn't look like: 20+ screens that each introduce one piece, with the full formula only at the end.
+- Applies to: any multi-step formula, method or process
+- Seen in: Pearson r, runs 1 and 2 (F1, F3)
+- Source: mine
+
+### P02: One colour per idea, everywhere
+- Principle: each part of a formula or process keeps one colour wherever it appears: in the formula, on the graph, in the table and in the text.
+- Why: the colour does the linking, so students don't have to work out which symbol matches which picture.
+- Looks like: x − x̄ is blue in the formula, the blue horizontal distance on the plot, and the blue column in the table.
+- Doesn't look like: colour used only for decoration or only on the graph.
+- Applies to: any resource that shows the same idea in more than one form
+- Seen in: Pearson r, run 1 (F1)
+- Source: mine
+
+### P03: Show the working in a table
+- Principle: alongside the picture, show the calculation as a table that fills in as the steps go, so students can see all the working at once.
+- Why: an organised overview of every value reduces what students must hold in their heads.
+- Looks like: columns x, y, x − x̄, y − ȳ, product, filled in step by step, with the totals row last.
+- Doesn't look like: each value shown only on the screen where it's computed, then gone.
+- Applies to: calculations over a dataset (tentative: "maybe even a table")
+- Seen in: Pearson r, run 1 (F1)
+- Source: mine
+
+### P04: Low load beats many small steps
+- Principle: "go slowly" means keeping what students must hold in mind small, not splitting the topic into ever more screens. Every step connects back to the overview (P01).
+- Why: both builds followed "one idea at a time" with 23 and 30 steps, and the load still felt too high.
+- Looks like: a handful of stages, each anchored to the whole, with detail available on demand.
+- Doesn't look like: a long chain of isolated screens where students must remember earlier ones.
+- Applies to: all
+- Seen in: Pearson r, runs 1 and 2 (F1, F3)
+- Source: mine
+
+### P05: Maths looks like maths
+- Principle: formulas are properly typeset (fractions, sigma with limits, bars, subscripts), never approximated with plain text and symbols.
+- Why: badly rendered maths looks unfinished and is harder to read.
+- Looks like: KaTeX or MathJax bundled into the page so it works offline.
+- Doesn't look like: "Σ(x − x̄)(y − ȳ) ÷ (n − 1)" on one line in plain text.
+- Applies to: anything with formulas
+- Seen in: Pearson r, runs 1 and 2 (F3: "similar to the claude one")
+- Source: mine
 
 ## From the research (keep, edit or delete)
 
